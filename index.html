@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>54jingyi｜AI 一鍵做封面 輪播貼文（含案例）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#EDEAE3;
+    --olive:#3D4F2A;
+    --olive-soft:#5C6E45;
+    --ink:#1F2418;
+    --gold:#C9A961;
+    --serif:'Noto Serif TC', serif;
+    --sans:'Noto Sans TC', sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:var(--sans);
+    background:#D9D5CC;
+    display:flex;align-items:center;justify-content:center;
+    min-height:100vh;padding:32px 16px;color:var(--ink);
+  }
+
+  .ig-frame{
+    width:440px;background:#fff;border-radius:18px;
+    box-shadow:0 18px 50px rgba(0,0,0,.18);
+    overflow:hidden;border:1px solid #e6e2d8;
+  }
+  .ig-header{
+    display:flex;align-items:center;gap:10px;
+    padding:12px 14px;border-bottom:1px solid #efece4;
+  }
+  .ig-avatar{
+    width:34px;height:34px;border-radius:50%;
+    background:linear-gradient(135deg,#3D4F2A,#8aa05c);
+    display:flex;align-items:center;justify-content:center;
+    color:#fff;font-family:var(--serif);font-weight:600;font-size:13px;
+  }
+  .ig-meta{display:flex;flex-direction:column;line-height:1.2;}
+  .ig-meta .name{font-weight:600;font-size:13px;}
+  .ig-meta .sub{font-size:11px;color:#888;}
+  .ig-dots{margin-left:auto;color:#666;font-size:18px;letter-spacing:2px;}
+
+  .carousel{
+    position:relative;width:400px;height:500px;
+    margin:10px auto;overflow:hidden;border-radius:8px;
+    user-select:none;
+  }
+  .track{
+    display:flex;width:100%;height:100%;
+    transition:transform .45s cubic-bezier(.22,.7,.25,1);
+    will-change:transform;
+  }
+  .slide{
+    flex:0 0 100%;width:400px;height:500px;
+    position:relative;padding:28px 30px 70px;
+    display:flex;flex-direction:column;
+  }
+  .slide.bg-cream{background:var(--cream);color:var(--ink);}
+  .slide.bg-olive{background:var(--olive);color:var(--cream);}
+
+  .brand{
+    font-family:var(--serif);font-size:13px;
+    letter-spacing:.5px;font-weight:500;opacity:.85;
+  }
+
+  .body{
+    flex:1;display:flex;flex-direction:column;
+    justify-content:center;margin-top:6px;
+  }
+  .eyebrow{
+    font-family:var(--sans);font-size:11px;
+    letter-spacing:3px;text-transform:uppercase;
+    margin-bottom:14px;opacity:.7;
+  }
+  .bg-olive .eyebrow{color:#cdd3bc;}
+  .headline{
+    font-family:var(--serif);font-weight:600;
+    font-size:30px;line-height:1.35;letter-spacing:.5px;
+  }
+  .headline .accent{color:var(--olive);}
+  .bg-olive .headline .accent{color:#E2C97A;}
+  .sub{
+    margin-top:14px;font-family:var(--sans);
+    font-size:14px;line-height:1.7;letter-spacing:.3px;opacity:.92;
+  }
+  .list{margin-top:18px;display:flex;flex-direction:column;gap:10px;}
+  .list .item{
+    font-family:var(--serif);font-size:17px;
+    border-left:2px solid currentColor;padding-left:12px;opacity:.95;
+  }
+  .quote{
+    font-family:var(--serif);font-size:24px;
+    line-height:1.55;font-weight:600;letter-spacing:.5px;
+  }
+  .quote .small{display:block;font-size:14px;font-weight:400;margin-top:14px;opacity:.85;letter-spacing:1px;}
+  .cta-box{
+    margin-top:14px;padding:14px 16px;
+    border:1px dashed currentColor;border-radius:6px;
+    font-family:var(--sans);font-size:13px;line-height:1.7;letter-spacing:.3px;
+  }
+  .cta-box b{font-family:var(--serif);font-size:16px;letter-spacing:1px;}
+
+  .cover .headline{font-size:36px;line-height:1.3;}
+  .cover .tag{
+    display:inline-block;margin-bottom:18px;
+    padding:5px 12px;border:1px solid currentColor;
+    border-radius:999px;font-size:11px;letter-spacing:3px;
+  }
+
+  /* === 案例頁 === */
+  .case-slide{padding:28px 30px 70px;}
+  .case-slide .body{justify-content:flex-start;margin-top:10px;}
+  .case-eyebrow{
+    font-family:var(--serif);font-size:11px;letter-spacing:4px;
+    color:var(--gold);text-transform:uppercase;margin-bottom:8px;
+  }
+  .bg-cream .case-eyebrow{color:#a07e2f;}
+  .case-figure{
+    margin:6px 0 14px;
+    width:100%;height:300px;
+    border-radius:6px;
+    overflow:hidden;
+    background:linear-gradient(135deg,#e8e4d8,#cfcabc);
+    display:flex;align-items:center;justify-content:center;
+    position:relative;
+    box-shadow:0 8px 22px rgba(0,0,0,.15);
+  }
+  .bg-olive .case-figure{background:linear-gradient(135deg,#324122,#1f2914);}
+  .case-figure img{
+    width:100%;height:100%;object-fit:contain;display:block;
+    background:#fff;
+  }
+  .case-figure .placeholder{
+    font-family:var(--serif);font-size:13px;letter-spacing:1px;
+    color:#7a7464;text-align:center;padding:0 20px;
+  }
+  .bg-olive .case-figure .placeholder{color:#bdc1ad;}
+  .case-title{
+    font-family:var(--serif);font-size:22px;font-weight:600;
+    letter-spacing:.5px;line-height:1.4;
+  }
+  .case-title .accent{color:var(--olive);}
+  .bg-olive .case-title .accent{color:#E2C97A;}
+  .case-meta{
+    margin-top:6px;font-family:var(--sans);font-size:12px;
+    letter-spacing:2px;opacity:.75;
+  }
+  .case-tag{
+    display:inline-block;padding:3px 10px;
+    border:1px solid currentColor;border-radius:999px;
+    font-family:var(--sans);font-size:10px;letter-spacing:2px;
+    margin-bottom:6px;opacity:.85;
+  }
+
+  /* 滑動箭頭 */
+  .arrow{
+    position:absolute;right:16px;top:50%;
+    transform:translateY(-50%);
+    width:34px;height:34px;border-radius:50%;
+    background:rgba(255,255,255,.6);color:var(--olive);
+    display:flex;align-items:center;justify-content:center;
+    font-size:18px;backdrop-filter:blur(4px);
+    animation:nudge 1.6s ease-in-out infinite;
+    z-index:3;
+  }
+  .bg-olive .arrow{background:rgba(237,234,227,.18);color:var(--cream);}
+  @keyframes nudge{
+    0%,100%{transform:translateY(-50%) translateX(0);}
+    50%{transform:translateY(-50%) translateX(5px);}
+  }
+
+  /* 底部 */
+  .footer{
+    position:absolute;left:30px;right:30px;bottom:18px;
+    display:flex;align-items:center;justify-content:space-between;
+    font-family:var(--sans);font-size:11px;letter-spacing:3px;opacity:.85;
+  }
+  .progress{
+    flex:1;margin:0 14px;height:2px;background:currentColor;
+    opacity:.25;border-radius:2px;position:relative;overflow:hidden;
+  }
+  .progress::after{
+    content:'';position:absolute;left:0;top:0;height:100%;
+    background:currentColor;opacity:1;
+    width:var(--p,10%);transition:width .45s ease;
+  }
+  .pages{font-family:var(--serif);letter-spacing:1px;font-size:12px;opacity:.9;}
+
+  .controls{display:flex;justify-content:center;gap:10px;padding:10px 14px 14px;}
+  .controls button{
+    border:1px solid #d6d2c6;background:#fff;
+    padding:6px 14px;border-radius:999px;
+    font-family:var(--sans);font-size:12px;
+    cursor:pointer;color:#333;transition:all .2s;
+  }
+  .controls button:hover{background:var(--olive);color:#fff;border-color:var(--olive);}
+  .dots{display:flex;align-items:center;gap:6px;margin:0 8px;}
+  .dots span{width:6px;height:6px;border-radius:50%;background:#cfcabc;transition:all .2s;}
+  .dots span.active{background:var(--olive);width:18px;border-radius:3px;}
+
+  .ig-actions{display:flex;gap:14px;padding:10px 14px 6px;font-size:18px;color:#333;}
+  .ig-actions .right{margin-left:auto;}
+  .ig-caption{padding:0 14px 14px;font-size:12px;color:#555;line-height:1.6;}
+  .ig-caption b{color:#222;}
+
+  @media(max-width:480px){
+    .ig-frame{width:100%;max-width:400px;}
+    .carousel{width:100%;max-width:400px;}
+    .slide{width:100%;}
+  }
+</style>
+</head>
+<body>
+
+<div class="ig-frame">
+  <div class="ig-header">
+    <div class="ig-avatar">5</div>
+    <div class="ig-meta">
+      <span class="name">54jingyi</span>
+      <span class="sub">原創內容 · AI 創作實證</span>
+    </div>
+    <div class="ig-dots">···</div>
+  </div>
+
+  <div class="carousel" id="carousel">
+    <div class="track" id="track">
+
+      <!-- 1. 痛點開場 -->
+      <section class="slide bg-cream cover">
+        <div class="brand">@54jingyi</div>
+        <div class="body">
+          <span class="tag">AI × 視覺設計</span>
+          <h1 class="headline">不會做圖，<br>真的<span class="accent">不是問題</span>。</h1>
+          <p class="sub">寫給每一個說「我沒有設計感」的你。</p>
+        </div>
+        <div class="arrow">›</div>
+        <div class="footer">
+          <span>SHARE</span>
+          <div class="progress" style="--p:10%;"></div>
+          <span class="pages">1/10</span>
+          <span>SAVE</span>
+        </div>
+      </section>
+
+      <!-- 2. Before -->
+      <section class="slide bg-olive">
+        <div class="brand">@54jingyi</div>
+        <div class="body">
+          <div class="eyebrow">BEFORE</div>
+          <h2 class="headline">以前想做一張<br>好看的封面，<br>你要會……</h2>
+          <div class="list">
+            <div class="item">Photoshop 排版</div>
+            <div class="item">找素材、調色</div>
+            <div class="item">挑字型、對齊</div>
+            <div class="item">輸出尺寸與比例</div>
+          </div>
+        </div>
+        <div class="arrow">›</div>
+        <div class="footer">
+          <span>SHARE</span>
+          <div class="progress" style="--p:20%;"></div>
+          <span class="pages">2/10</span>
+          <span>SAVE</span>
+        </div>
+      </section>
+
+      <!-- 3. After -->
+      <section class="slide bg-cream">
+        <div class="brand">@54jingyi</div>
+        <div class="body">
+          <div class="eyebrow">AFTER</div>
+          <h2 class="headline">但<span class="accent">現在</span>，<br>你只要把需求<br>講清楚——</h2>
+          <p class="sub">AI 就能幫你把腦中的畫面，<br>變成一張可以<b>直接上架</b>的封面。</p>
+        </div>
+        <div class="arrow">›</div>
+        <div class="footer">
+          <span>SHARE</span>
+          <div class="progress" style="--p:30%;"></div>
+          <span class="pages">3/10</span>
+          <span>SAVE</span>
+        </div>
+      </section>
+
+      <!-- 4. 場景 -->
+      <section class="slide bg-olive">
+        <div class="brand">@54jingyi</div>
+        <div class="body">
+          <div class="eyebrow">USE CASES</div>
+          <h2 class="headline">這些封面，<br>AI 都能幫你<span class="accent">一鍵</span>做。</h2>
+          <div class="list">
+            <div class="item">電商產品主視覺</div>
+            <div class="item">美妝保養品包裝圖</div>
+            <div class="item">個人品牌形象照</div>
+            <div class="item">課程／電子書封面</div>
+            <div class="item">IG 主視覺、Podcast 封面</div>
+          </div>
+        </div>
+        <div class="arrow">›</div>
+        <div class="footer">
+          <span>SHARE</span>
+          <div class="progress" style="--p:40%;"></div>
+          <span class="pages">4/10</span>
+          <span>SAVE</span>
+        </div>
+      </section>
+
+      <!-- 5. 案例 1 - 電商產品主視覺 -->
+      <section class="slide bg-cream case-slide">
+        <div class="brand">@54jingyi</div>
+        <div class="body">
+          <div class="case-eyebrow">CASE 01 · E-COMMERCE</div>
+          <div class="case-figure">
+            <img src="./assets/case-1.jpg.png" alt="德國皇家水解膠原蛋白粉"
+                 onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+            <div class="placeholder" style="display:none;width:100%;height:100%;align-items:center;justify-content:center;">
+              （把 case-1.jpg 放進 assets 資料夾<br>這裡會自動顯示電商主視覺圖）
+            </div>
+          </div>
+          <span class="case-tag">電商產品主視覺</span>
+          <div class="case-title">這張圖，<br>AI <span class="accent">5 分鐘</span>生成。</div>
+          <div class="case-meta">需求 → Prompt → 出圖</div>
+        </div>
+        <div class="arrow">›</div>
+        <div class="footer">
+          <span>SHARE</span>
+          <div class="progress" style="--p:50%;"></div>
+          <span class="pages">5/10</span>
+          <span>SAVE</span>
+        </div>
+      </section>
+
+      <!-- 6. 案例 2 - 美妝保養品包裝圖 -->
+      <section class="slide bg-olive case-slide">
+        <div class="brand">@54jingyi</div>
+        <div class="body">
+          <div class="case-eyebrow">CASE 02 · BEAUTY</div>
+          <div class="case-figure">
+            <img src="./assets/case-2.jpg.png" alt="trustee 5% 杏仁酸極淨抗痘精華"
+                 onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+            <div class="placeholder" style="display:none;width:100%;height:100%;align-items:center;justify-content:center;">
+              （把 case-2.jpg 放進 assets 資料夾）
+            </div>
+          </div>
+          <span class="case-tag">美妝保養包裝圖</span>
+          <div class="case-title">產品圖卡，<br>AI <span class="accent">一句話</span>就出。</div>
+          <div class="case-meta">不需設計師、不需修圖</div>
+        </div>
+        <div class="arrow">›</div>
+        <div class="footer">
+          <span>SHARE</span>
+          <div class="progress" style="--p:60%;"></div>
+          <span class="pages">6/10</span>
+          <span>SAVE</span>
+        </div>
+      </section>
+
+      <!-- 7. 案例 3 - 個人品牌形象照 -->
+      <section class="slide bg-cream case-slide">
+        <div class="brand">@54jingyi</div>
+        <div class="body">
+          <div class="case-eyebrow">CASE 03 · PERSONAL BRANDING</div>
+          <div class="case-figure">
+            <img src="./assets/case-3.jpg.png" alt="個人品牌形象照"
+                 onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+            <div class="placeholder" style="display:none;width:100%;height:100%;align-items:center;justify-content:center;">
+              （把 case-3.jpg 放進 assets 資料夾）
+            </div>
+          </div>
+          <span class="case-tag">個人品牌形象照</span>
+          <div class="case-title">不用攝影棚，<br>AI <span class="accent">幫你拍</span>形象照。</div>
+          <div class="case-meta">適合接案、自媒體、講師</div>
+        </div>
+        <div class="arrow">›</div>
+        <div class="footer">
+          <span>SHARE</span>
+          <div class="progress" style="--p:70%;"></div>
+          <span class="pages">7/10</span>
+          <span>SAVE</span>
+        </div>
+      </section>
+
+      <!-- 8. 賦能 -->
+      <section class="slide bg-olive">
+        <div class="brand">@54jingyi</div>
+        <div class="body">
+          <div class="eyebrow">EMPOWERMENT</div>
+          <p class="quote">
+            不會設計的人，<br>
+            <span class="accent">也可以</span>先做出第一版。
+            <span class="small">— 完成，比完美更重要。</span>
+          </p>
+        </div>
+        <div class="arrow">›</div>
+        <div class="footer">
+          <span>SHARE</span>
+          <div class="progress" style="--p:80%;"></div>
+          <span class="pages">8/10</span>
+          <span>SAVE</span>
+        </div>
+      </section>
+
+      <!-- 9. 核心觀念 -->
+      <section class="slide bg-cream">
+        <div class="brand">@54jingyi</div>
+        <div class="body">
+          <div class="eyebrow">CORE INSIGHT</div>
+          <p class="quote">
+            最重要的<br>
+            不是一開始就做得很美，<br>
+            <span class="accent">而是</span>先做出能用的封面，<br>
+            先讓你的內容<br>
+            被點開、被看見。
+          </p>
+        </div>
+        <div class="arrow">›</div>
+        <div class="footer">
+          <span>SHARE</span>
+          <div class="progress" style="--p:90%;"></div>
+          <span class="pages">9/10</span>
+          <span>SAVE</span>
+        </div>
+      </section>
+
+      <!-- 10. CTA -->
+      <section class="slide bg-olive">
+        <div class="brand">@54jingyi</div>
+        <div class="body">
+          <div class="eyebrow">FREE GIFT</div>
+          <h2 class="headline">想要 AI 出圖<br><span class="accent">Prompt 包</span>嗎？</h2>
+          <div class="cta-box">
+            留言 <b>小白</b><br>
+            我把免費社群連結丟給你，<br>
+            裡面有 10 組可直接複製的<br>
+            電商／美妝／個人品牌 Prompt。
+          </div>
+          <p class="sub" style="margin-top:14px;">記得追蹤 <b>@54jingyi</b>，<br>下一篇教你 AI × 內容變現的第一步。</p>
+        </div>
+        <div class="footer">
+          <span>SHARE</span>
+          <div class="progress" style="--p:100%;"></div>
+          <span class="pages">10/10</span>
+          <span>SAVE</span>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <div class="ig-actions">
+    <span>♡</span><span>💬</span><span>📤</span>
+    <span class="right">🔖</span>
+  </div>
+  <div class="ig-caption">
+    <b>54jingyi</b>　不會做圖，真的不是問題。<br>
+    這 3 張電商／美妝／個人品牌圖，全都是 AI 生成的 ↓<br>
+    留言「小白」拿 AI 出圖 Prompt 包 →
+  </div>
+
+  <div class="controls">
+    <button id="prev">← 上一張</button>
+    <div class="dots" id="dots"></div>
+    <button id="next">下一張 →</button>
+  </div>
+</div>
+
+<script>
+  const track = document.getElementById('track');
+  const slides = track.querySelectorAll('.slide');
+  const total = slides.length;
+  const dotsWrap = document.getElementById('dots');
+  let idx = 0;
+
+  for(let i=0;i<total;i++){
+    const d=document.createElement('span');
+    if(i===0)d.classList.add('active');
+    d.addEventListener('click',()=>go(i));
+    dotsWrap.appendChild(d);
+  }
+  const dots = dotsWrap.querySelectorAll('span');
+
+  function go(i){
+    idx = Math.max(0, Math.min(total-1, i));
+    track.style.transform = `translateX(-${idx*100}%)`;
+    dots.forEach((d,j)=>d.classList.toggle('active',j===idx));
+  }
+
+  document.getElementById('prev').addEventListener('click',()=>go(idx-1));
+  document.getElementById('next').addEventListener('click',()=>go(idx+1));
+
+  document.addEventListener('keydown',(e)=>{
+    if(e.key==='ArrowLeft')go(idx-1);
+    if(e.key==='ArrowRight')go(idx+1);
+  });
+
+  let startX=0, dx=0, dragging=false;
+  const carousel=document.getElementById('carousel');
+  const onStart=(x)=>{startX=x;dragging=true;dx=0;};
+  const onMove=(x)=>{if(dragging)dx=x-startX;};
+  const onEnd=()=>{
+    if(!dragging)return;
+    if(Math.abs(dx)>50){ dx<0?go(idx+1):go(idx-1); }
+    dragging=false;dx=0;
+  };
+  carousel.addEventListener('mousedown',e=>onStart(e.clientX));
+  carousel.addEventListener('mousemove',e=>onMove(e.clientX));
+  carousel.addEventListener('mouseup',onEnd);
+  carousel.addEventListener('mouseleave',onEnd);
+  carousel.addEventListener('touchstart',e=>onStart(e.touches[0].clientX),{passive:true});
+  carousel.addEventListener('touchmove',e=>onMove(e.touches[0].clientX),{passive:true});
+  carousel.addEventListener('touchend',onEnd);
+</script>
+</body>
+</html>
